@@ -1,0 +1,74 @@
+name: Build .wotmod
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - name: Check out the source
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Install CPython 2.7.18
+        shell: pwsh
+        run: |
+          $archive = Join-Path $env:RUNNER_TEMP 'cpython-2.7.18.zip'
+          $runtime = Join-Path $env:RUNNER_TEMP 'cpython-2.7.18'
+          Invoke-WebRequest -Uri 'https://api.nuget.org/v3-flatcontainer/python2/2.7.18/python2.2.7.18.nupkg' -OutFile $archive
+          if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash -ne 'C8DF5BD4C103F37A946E94F942A5625CDD84665EE160BBCC57AF93857C892E22') {
+            throw 'The CPython archive checksum did not match.'
+          }
+          Expand-Archive -LiteralPath $archive -DestinationPath $runtime
+          "PYTHON27=$(Join-Path $runtime 'tools/python.exe')" >> $env:GITHUB_ENV
+
+      - name: Build and verify the package
+        id: package
+        shell: pwsh
+        run: |
+          node --check ui/settings.js
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $packagePath = & $env:PYTHON27 build.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $package = Get-Item -LiteralPath $packagePath
+          $verify = @'
+          import imp
+          import sys
+          from xml.etree import ElementTree
+          from zipfile import ZIP_STORED, ZipFile
+
+          from build import MOD_ID, MODULES, UI_FILES, VERSION
+
+          with ZipFile(sys.argv[1], 'r') as archive:
+              assert archive.testzip() is None, 'Package CRC check failed'
+              assert all(item.compress_type == ZIP_STORED for item in archive.infolist())
+              metadata = ElementTree.fromstring(archive.read('meta.xml'))
+              assert metadata.findtext('id') == MOD_ID
+              assert metadata.findtext('version') == VERSION
+              for name, directory in MODULES:
+                  assert archive.read(directory + name + '.pyc')[:4] == imp.get_magic()
+              for name, directory in UI_FILES:
+                  assert archive.read(directory + name)
+          '@
+          & $env:PYTHON27 -c $verify $package.FullName
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $package.Name -ne "autogaragerewards.collector_$($env:GITHUB_REF_NAME.TrimStart('v')).wotmod") {
+            throw 'The tag does not match VERSION in build.py.'
+          }
+          Get-FileHash -LiteralPath $package.FullName -Algorithm SHA256
+          "path=$($package.FullName)" >> $env:GITHUB_OUTPUT
+
+      - name: Upload the .wotmod
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: Auto-Garage-Rewards
+          path: ${{ steps.package.outputs.path }}
+          if-no-files-found: error

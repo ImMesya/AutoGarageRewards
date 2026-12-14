@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Auto Garage Rewards</title>
+  <link rel="stylesheet" href="coui://gui/gameface/mods/autogaragerewards/settings.css">
+</head>
+<body>
+  <main id="panel" class="panel" role="dialog" aria-modal="true" aria-labelledby="title" hidden>
+    <header class="panel-header">
+      <h1 id="title"></h1>
+      <div class="tabs" role="tablist">
+        <button type="button" id="settings-tab" role="tab" aria-controls="settings"></button>
+        <button type="button" id="history-tab" role="tab" aria-controls="history"></button>
+      </div>
+    </header>
+    <section id="settings" class="panel-body" role="tabpanel" aria-labelledby="settings-tab"></section>
+    <section id="history" class="panel-body history" role="tabpanel" aria-labelledby="history-tab" hidden></section>
+    <footer class="panel-footer">
+      <p id="error" class="error" role="alert" hidden></p>
+      <button type="button" id="cancel" class="button button-secondary"></button>
+      <button type="button" id="save" class="button button-primary"></button>
+    </footer>
+  </main>
+  <script type="module" src="coui://gui/gameface/mods/autogaragerewards/settings.js"></script>
+</body>
+</html>

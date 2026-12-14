@@ -8,14 +8,29 @@ import tempfile
 from zipfile import ZIP_STORED, ZipFile, ZipInfo
 
 
-MOD_ID = 'autopointsofduty.collector'
-VERSION = '1.0.1'
-MODULE = 'mod_auto_points_of_duty'
+MOD_ID = 'autogaragerewards.collector'
+VERSION = '2.1.4'
+MODULES = (
+    ('mod_auto_garage_rewards', 'res/scripts/client/gui/mods/'),
+    ('garage_rewards_history', 'res/scripts/client/'),
+    ('garage_rewards_holiday', 'res/scripts/client/'),
+    ('garage_rewards_i18n', 'res/scripts/client/'),
+    ('garage_rewards_panel', 'res/scripts/client/'),
+    ('garage_rewards_regular', 'res/scripts/client/'),
+    ('garage_rewards_settings', 'res/scripts/client/'),
+)
+UI_FILES = (
+    ('autogaragerewards.collector.json', 'res/gui/gen_resources/'),
+    ('settings.html', 'res/gui/gameface/mods/autogaragerewards/'),
+    ('settings.css', 'res/gui/gameface/mods/autogaragerewards/'),
+    ('settings.js', 'res/gui/gameface/mods/autogaragerewards/'),
+    ('mods-list-icon.png', 'res/gui/maps/icons/autogaragerewards/'),
+)
 META = '''<root>
   <id>{mod_id}</id>
   <version>{version}</version>
-  <name>Auto Points of Duty</name>
-  <description>Automatically claims completed Tour Missions in the garage.</description>
+  <name>Auto Garage Rewards</name>
+  <description>Claims earned Garage rewards with per-source settings, notifications and history.</description>
 </root>
 '''
 
@@ -26,27 +41,37 @@ def main():
 
     root = os.path.dirname(os.path.abspath(__file__))
     output = os.path.join(root, '{}_{}.wotmod'.format(MOD_ID, VERSION))
-    temporary = tempfile.mkdtemp(prefix='autopointsofduty-')
+    temporary = tempfile.mkdtemp(prefix='autogaragerewards-')
     try:
-        bytecode = os.path.join(temporary, MODULE + '.pyc')
-        entry = 'res/scripts/client/gui/mods/' + MODULE + '.pyc'
-        py_compile.compile(os.path.join(root, MODULE + '.py'), cfile=bytecode,
-                           dfile=entry[4:-1], doraise=True)
-        with open(bytecode, 'rb') as compiled:
-            # Retain the Python magic number and omit the source timestamp.
-            header = compiled.read(8)
-            payload = header[:4] + b'\0' * 4 + compiled.read()
+        modules = []
+        for module, directory in MODULES:
+            bytecode = os.path.join(temporary, module + '.pyc')
+            entry = directory + module + '.pyc'
+            py_compile.compile(os.path.join(root, module + '.py'), cfile=bytecode,
+                               dfile=entry[4:-1], doraise=True)
+            with open(bytecode, 'rb') as compiled:
+                # Retain the Python magic number and omit the source timestamp.
+                header = compiled.read(8)
+                modules.append((entry, header[:4] + b'\0' * 4 + compiled.read()))
         with open(os.path.join(root, 'LICENSE'), 'rb') as license_file:
             license_text = license_file.read().replace(b'\r\n', b'\n')
         with ZipFile(output, 'w', ZIP_STORED) as archive:
             archive.writestr(ZipInfo('meta.xml'), META.format(mod_id=MOD_ID, version=VERSION))
             archive.writestr(ZipInfo('LICENSE'), license_text)
             for directory in ('res/', 'res/scripts/', 'res/scripts/client/',
-                              'res/scripts/client/gui/', 'res/scripts/client/gui/mods/'):
+                              'res/scripts/client/gui/', 'res/scripts/client/gui/mods/',
+                              'res/gui/', 'res/gui/gen_resources/', 'res/gui/gameface/',
+                              'res/gui/gameface/mods/', 'res/gui/gameface/mods/autogaragerewards/',
+                              'res/gui/maps/', 'res/gui/maps/icons/',
+                              'res/gui/maps/icons/autogaragerewards/'):
                 info = ZipInfo(directory)
                 info.external_attr = 0o40755 << 16 | 0x10
                 archive.writestr(info, '')
-            archive.writestr(ZipInfo(entry), payload)
+            for entry, payload in modules:
+                archive.writestr(ZipInfo(entry), payload)
+            for filename, directory in UI_FILES:
+                with open(os.path.join(root, 'ui', filename), 'rb') as asset:
+                    archive.writestr(ZipInfo(directory + filename), asset.read())
     finally:
         shutil.rmtree(temporary)
     print(output)

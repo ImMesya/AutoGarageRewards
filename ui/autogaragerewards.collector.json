@@ -1,0 +1,11 @@
+[
+  {
+    "type": "Layout",
+    "id": "R.mods.autogaragerewards.collector.views.SettingsPanel",
+    "path": "coui://gui/gameface/mods/autogaragerewards/settings.html",
+    "parameters": {
+      "entrance": "GarageRewardsSettings",
+      "impl": "gameface"
+    }
+  }
+]

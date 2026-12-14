@@ -1,54 +1,63 @@
-# Auto Points of Duty
+# Auto Garage Rewards
 
-Auto Points of Duty is a World of Tanks mod that collects earned **Tour Missions** rewards in the Garage. It claims available Points of Duty and Industrial Resource without opening the clan screen.
+[![Build .wotmod](https://github.com/ImMesya/AutoGarageRewards/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/ImMesya/AutoGarageRewards/actions/workflows/build.yml)
 
-[Download the latest release](https://github.com/ImMesya/AutoPointsOfDuty/releases/latest)
+Auto Garage Rewards automatically collects eligible rewards in the World of Tanks Garage. Choose which sources to collect, see confirmed claims in the Notification Center, and review collection totals and recent claims for your account.
 
 ## Install
 
-Tested with **World of Tanks EU 2.4.2.1** on Steam. You need to be in a clan with Tour Missions enabled.
-
 1. Close World of Tanks.
-2. Download the `.wotmod` file from the [latest release](https://github.com/ImMesya/AutoPointsOfDuty/releases/latest).
-3. Copy it to `mods/<game version>/` inside your World of Tanks installation. For the tested client, use `mods/2.4.2.1/`.
-4. Start World of Tanks and enter the Garage. After the first successful check, look for **Tour Missions auto-claim enabled** in the Notification Center.
+2. Download `autogaragerewards.collector_2.1.4.wotmod` from [GitHub Releases](https://github.com/ImMesya/AutoGarageRewards/releases) and copy it into `mods/2.4.2.1/` in your WoT EU client folder. Remove any older Auto Garage Rewards package from that folder.
+3. If upgrading from Auto Points of Duty, remove `autopointsofduty.collector_*.wotmod`. Disable overlapping Tour of Duty, pet, or crew reward mods to avoid competing claims.
+4. Install [ModsList API](https://github.com/wot-public-mods/mods-list) if it is not already present. Enter the Garage and look for the startup message in the Notification Center. Open **Modifications list → Auto Garage Rewards** in the Garage footer to adjust individual reward sources or select the **Reward history** tab.
 
-When updating, replace the previous `autopointsofduty.collector_*.wotmod` file. To uninstall, remove that file while the game is closed.
+The settings window and the collector are included in the same package. Settings and per-account history are stored locally in `autogaragerewards.collector` under the World of Tanks preferences folder.
 
-## How it works
+Automatic collection and all reward sources are enabled by default. Collection notifications are off by default. The startup message appears when you enter the Garage. Updates preserve saved choices.
 
-- Checks for rewards when you enter the Garage, return from battle, or receive an update that a Tour Mission reward is ready.
-- Checks again every 45 seconds in the Garage and prioritizes any unclaimed rewards from the previous cycle.
-- Uses the game's request queue for status checks and claims. The activation message appears once per connection.
+The mod follows the game client's language. Settings, notifications, and history are available in English, Russian, Ukrainian, Polish, German, French, Spanish, Czech, Italian, and Portuguese. Other client languages use English.
 
-## In-game screenshots
+## Screenshots
 
-**Tour Missions and reward progress**
+| Modifications list | Startup notification |
+| --- | --- |
+| ![Auto Garage Rewards in the Modifications list](docs/images/modifications-list.png) | ![Startup message in the Notification Center](docs/images/startup-notification.png) |
 
-![Three Tour Missions with their daily progress and reward amounts. The first mission shows Reward Received.](docs/images/tour-missions.png)
+| Settings | Reward history with sample entries |
+| --- | --- |
+| ![All reward sources enabled and collection notifications off](docs/images/settings.png) | ![Reward totals and recent sample claims](docs/images/reward-history.png) |
 
-**Activation message in the Notification Center**
+## Reward sources
 
-![Tour Missions auto-claim enabled with a blue information icon.](docs/images/activation-notification.png)
+| Source | What it collects |
+| --- | --- |
+| Tour of Duty | Earned clan mission rewards. The mod checks on entering the Garage, including after battle, and when the game signals an available reward. The previous cycle is collected first. |
+| Crew post-progression | Universal Crew Manuals, which stay in your Depot. |
+| Companion | Available gifts from your active companion and its interaction bonus when the pet is visible and eligible. Each has a setting. |
+| Battle Pass | Earned Elite Path vouchers. Other Battle Pass rewards are left for you to choose. |
+| Advent Calendar | Available **free** doors, oldest first. |
+| Holiday Ops villages | Resources from your village and up to two players marked as best friends in the event. Each source has a setting. |
+| Holiday Ops collection and cat | Unclaimed collection milestones and earned Ferdinand Gift Sacks. Each source has a setting. |
+| Gift Terminal | Exchanges existing tokens one at a time. Enabled by default. Switch it off in settings to keep your tokens. |
 
-**Tour Missions card in the clan overview**
+The mod checks rewards when you enter the Garage, including after battle. Tour of Duty, Crew Manuals, Elite Path vouchers, companion rewards, Holiday Ops collection milestones, Ferdinand Gift Sacks, and Gift Terminal tokens also respond to game updates. The Advent Calendar and village resources use periodic checks for daily resets and cooldowns.
 
-![The Tour Missions card shows the daily timer and mission progress.](docs/images/tour-missions-card.png)
-
-## Troubleshooting
-
-If the activation message does not appear, check that the `.wotmod` is in the folder for your current game version and that your clan has access to Tour Missions. In `game.log` or `python.log`, look for `[AutoPointsOfDuty]` entries. When reporting an issue, include your client version, region, and the relevant log lines.
+Turn on **Collection notifications** to show confirmed claims in the Notification Center. The history window shows totals from this installation and the 30 most recent entries for the current account. Totals count items for books and vouchers and successful collection actions for grouped rewards such as villages and collection milestones.
 
 ## Build from source
 
-Run the build with CPython 2.7. The game client requires Python 2.7 bytecode. Players can install the release package directly.
+Run the build with CPython 2.7 to match the WoT client:
 
 ```sh
 python2.7 build.py
 ```
 
-On Windows, use `py -2.7 build.py` if Python 2.7 is registered with the Python Launcher. The script creates `autopointsofduty.collector_<version>.wotmod` in the repository root and uses only the Python standard library.
+On Windows, use `py -2.7 build.py` if CPython 2.7 is registered with the Python Launcher. The package is written to the repository root.
+
+GitHub Actions builds and verifies the same package. Successful runs include the `.wotmod` in the **Auto-Garage-Rewards** artifact.
+
+If something fails, look for `AutoGarageRewards` in your client's `game.log`.
 
 ## License
 
-This project is released under the [MIT License](LICENSE). World of Tanks and the game visuals in the screenshots belong to their respective owners.
+[MIT](LICENSE)
