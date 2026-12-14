@@ -71,7 +71,11 @@ def main():
                 archive.writestr(ZipInfo(entry), payload)
             for filename, directory in UI_FILES:
                 with open(os.path.join(root, 'ui', filename), 'rb') as asset:
-                    archive.writestr(ZipInfo(directory + filename), asset.read())
+                    payload = asset.read()
+                if filename.endswith(('.json', '.html', '.css', '.js')):
+                    # Keep the archive identical across Git checkout line-ending settings.
+                    payload = payload.replace(b'\r\n', b'\n')
+                archive.writestr(ZipInfo(directory + filename), payload)
     finally:
         shutil.rmtree(temporary)
     print(output)
