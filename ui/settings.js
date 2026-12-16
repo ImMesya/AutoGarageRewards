@@ -25,6 +25,120 @@ function addText(parent, tag, text, className) {
     return node;
 }
 
+function createScrollbar(settings, history) {
+    const content = element('panel-content');
+    const bar = element('scrollbar');
+    const thumb = element('scrollbar-thumb');
+    let active = settings;
+    let maxScroll = 0;
+    let thumbTravel = 0;
+    let pendingLayout = false;
+    let drag = null;
+
+    const updateThumb = (position) => {
+        const progress = maxScroll ? Math.min(1, Math.max(0, position / maxScroll)) : 0;
+        thumb.style.top = `${Math.round(progress * thumbTravel)}px`;
+        bar.setAttribute('aria-valuenow', String(Math.round(progress * 100)));
+    };
+
+    const scrollTo = (position) => {
+        const clamped = Math.round(Math.min(maxScroll, Math.max(0, position)));
+        active.scrollTop = clamped;
+        updateThumb(clamped);
+    };
+
+    const stopDrag = () => {
+        if (!drag) return;
+        drag = null;
+        bar.classList.remove('dragging');
+    };
+
+    const refresh = () => {
+        if (pendingLayout) return;
+        pendingLayout = true;
+        // Gameface reports dimensions from the previous layout frame.
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+            pendingLayout = false;
+            const viewport = active.clientHeight;
+            const trackHeight = bar.clientHeight;
+            maxScroll = Math.max(0, active.scrollHeight - viewport);
+            const needed = viewport > 0 && maxScroll > 0 && trackHeight > 24;
+            bar.setAttribute('aria-hidden', String(!needed));
+            bar.setAttribute('tabindex', needed ? '0' : '-1');
+            if (!needed) return;
+            const proportionalHeight = Math.round(trackHeight * viewport / active.scrollHeight);
+            const thumbHeight = Math.min(trackHeight - 1, Math.max(24, proportionalHeight));
+            thumbTravel = trackHeight - thumbHeight;
+            thumb.style.height = `${thumbHeight}px`;
+            updateThumb(active.scrollTop);
+        }));
+    };
+
+    content.addEventListener('wheel', (event) => {
+        if (!maxScroll || !event.deltaY) return;
+        event.preventDefault();
+        // WoT's Gameface input sends a positive delta when the wheel moves up.
+        scrollTo(active.scrollTop - Math.sign(event.deltaY) * 96);
+    }, { passive: false });
+
+    content.addEventListener('keydown', (event) => {
+        if (!maxScroll) return;
+        const position = active.scrollTop;
+        switch (event.key) {
+            case 'ArrowUp': scrollTo(position - 32); break;
+            case 'ArrowDown': scrollTo(position + 32); break;
+            case 'PageUp': scrollTo(position - active.clientHeight); break;
+            case 'PageDown': scrollTo(position + active.clientHeight); break;
+            case 'Home': scrollTo(0); break;
+            case 'End': scrollTo(maxScroll); break;
+            default: return;
+        }
+        event.preventDefault();
+    });
+
+    bar.addEventListener('mousedown', (event) => {
+        if (event.button !== 0 || !maxScroll) return;
+        event.preventDefault();
+        bar.focus();
+        if (event.target === thumb) {
+            drag = { y: event.clientY, position: active.scrollTop };
+            bar.classList.add('dragging');
+        } else {
+            const direction = Math.sign(event.clientY - thumb.getBoundingClientRect().top);
+            scrollTo(active.scrollTop + direction * active.clientHeight);
+        }
+    });
+
+    window.addEventListener('mousemove', (event) => {
+        if (drag) scrollTo(drag.position + (event.clientY - drag.y) * maxScroll / thumbTravel);
+    });
+    window.addEventListener('mouseup', stopDrag);
+    window.addEventListener('blur', stopDrag);
+    window.addEventListener('resize', refresh);
+
+    for (const section of [settings, history]) {
+        section.addEventListener('scroll', () => {
+            if (active === section) updateThumb(section.scrollTop);
+        });
+    }
+
+    return {
+        refresh,
+        select(section) {
+            stopDrag();
+            if (active !== section) {
+                maxScroll = 0;
+                bar.setAttribute('aria-hidden', 'true');
+                bar.setAttribute('tabindex', '-1');
+            }
+            active = section;
+            bar.setAttribute('aria-controls', section.id);
+            bar.setAttribute('aria-labelledby', section.getAttribute('aria-labelledby'));
+            refresh();
+        },
+    };
+}
+
 function showPanel(data) {
     const labels = data.labels;
     const draft = {};
@@ -69,11 +183,13 @@ function showPanel(data) {
         }
     }
 
+    const scrollbar = createScrollbar(settings, history);
     const selectTab = (inHistory) => {
         visible(settings, !inHistory);
         visible(history, inHistory);
         settingsTab.setAttribute('aria-selected', String(!inHistory));
         historyTab.setAttribute('aria-selected', String(inHistory));
+        scrollbar.select(inHistory ? history : settings);
     };
 
     const close = () => send('onClose', {});
@@ -88,6 +204,7 @@ function showPanel(data) {
     });
     save.addEventListener('click', () => {
         visible(error, false);
+        scrollbar.refresh();
         try {
             send('onSave', { values: JSON.stringify(draft) });
         } catch (failure) {
@@ -104,6 +221,7 @@ function showPanel(data) {
         if (message) {
             error.textContent = message;
             visible(error, true);
+            scrollbar.refresh();
         }
     });
 

@@ -9,7 +9,7 @@ from zipfile import ZIP_STORED, ZipFile, ZipInfo
 
 
 MOD_ID = 'autogaragerewards.collector'
-VERSION = '2.1.4'
+VERSION = '2.1.6'
 MODULES = (
     ('mod_auto_garage_rewards', 'res/scripts/client/gui/mods/'),
     ('garage_rewards_history', 'res/scripts/client/'),

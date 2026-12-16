@@ -16,6 +16,7 @@ body {
   align-items: center;
   justify-content: center;
   display: flex;
+  overflow: hidden;
   background-color: rgba(10, 12, 14, 0.72);
   color: #f1eee6;
   font-family: Arial, sans-serif;
@@ -27,7 +28,9 @@ body {
   flex-direction: column;
   width: 620px;
   max-width: 94%;
+  height: 760px;
   max-height: 94%;
+  overflow: hidden;
   background-color: #202428;
   border: 1px solid #505459;
   border-radius: 8px;
@@ -70,10 +73,47 @@ button {
   color: #fff6e9;
 }
 
+.panel-content {
+  position: relative;
+  display: flex;
+  flex: 1 1 0px;
+  min-height: 0;
+}
+
 .panel-body {
+  flex: 1 1 0px;
+  min-width: 0;
   min-height: 0;
   padding: 5px 24px 13px;
-  overflow-y: auto;
+  overflow: hidden;
+}
+
+.scrollbar {
+  position: absolute;
+  top: 6px;
+  right: 5px;
+  bottom: 6px;
+  width: 14px;
+  border-radius: 7px;
+  background-color: #30363c;
+}
+
+.scrollbar[aria-hidden='true'] {
+  visibility: hidden;
+}
+
+.scrollbar-thumb {
+  position: absolute;
+  top: 0;
+  right: 2px;
+  left: 2px;
+  border-radius: 5px;
+  background-color: #89939b;
+  cursor: pointer;
+}
+
+.scrollbar-thumb:hover, .scrollbar:focus .scrollbar-thumb, .scrollbar.dragging .scrollbar-thumb {
+  background-color: #e3b168;
 }
 
 .group-title, .history-heading {
@@ -174,4 +214,34 @@ button {
   margin-right: auto;
   color: #ffb0a6;
   font-size: 13px;
+}
+
+@media (max-height: 650px) {
+  .panel-header {
+    padding-top: 12px;
+  }
+
+  h1 {
+    margin-bottom: 6px;
+  }
+
+  .panel-footer {
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
+}
+
+@media (max-width: 520px) {
+  .panel-header, .panel-body, .panel-footer {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .panel-body {
+    padding-right: 24px;
+  }
+
+  .tabs button {
+    margin-right: 12px;
+  }
 }

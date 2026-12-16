@@ -14,8 +14,13 @@
         <button type="button" id="history-tab" role="tab" aria-controls="history"></button>
       </div>
     </header>
-    <section id="settings" class="panel-body" role="tabpanel" aria-labelledby="settings-tab"></section>
-    <section id="history" class="panel-body history" role="tabpanel" aria-labelledby="history-tab" hidden></section>
+    <div id="panel-content" class="panel-content">
+      <section id="settings" class="panel-body" role="tabpanel" aria-labelledby="settings-tab" tabindex="0"></section>
+      <section id="history" class="panel-body" role="tabpanel" aria-labelledby="history-tab" tabindex="0" hidden></section>
+      <div id="scrollbar" class="scrollbar" role="scrollbar" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-hidden="true" tabindex="-1">
+        <div id="scrollbar-thumb" class="scrollbar-thumb"></div>
+      </div>
+    </div>
     <footer class="panel-footer">
       <p id="error" class="error" role="alert" hidden></p>
       <button type="button" id="cancel" class="button button-secondary"></button>

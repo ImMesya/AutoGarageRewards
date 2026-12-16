@@ -7,7 +7,7 @@ Auto Garage Rewards automatically collects eligible rewards in the World of Tank
 ## Install
 
 1. Close World of Tanks.
-2. Download `autogaragerewards.collector_2.1.4.wotmod` from [GitHub Releases](https://github.com/ImMesya/AutoGarageRewards/releases) and copy it into `mods/2.4.2.1/` in your WoT EU client folder. Remove any older Auto Garage Rewards package from that folder.
+2. Download the Auto Garage Rewards `.wotmod` package from [GitHub Releases](https://github.com/ImMesya/AutoGarageRewards/releases) and copy it into `mods/2.4.2.1/` in your WoT EU client folder. Remove any older Auto Garage Rewards package from that folder.
 3. If upgrading from Auto Points of Duty, remove `autopointsofduty.collector_*.wotmod`. Disable overlapping Tour of Duty, pet, or crew reward mods to avoid competing claims.
 4. Install [ModsList API](https://github.com/wot-public-mods/mods-list) if it is not already present. Enter the Garage and look for the startup message in the Notification Center. Open **Modifications list → Auto Garage Rewards** in the Garage footer to adjust individual reward sources or select the **Reward history** tab.
 
